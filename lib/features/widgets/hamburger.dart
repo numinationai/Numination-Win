@@ -65,6 +65,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
   List<ChatSession> _chats = [];
   String? _resolvedAvatarUrl;
   String? _resolvedDisplayName;
+  bool _isBusinessPlan = false;
   int? _creditBalance;
   bool _creditsLoading = true;
 
@@ -170,6 +171,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
   Future<void> _loadProfile() async {
     String? avatarUrl;
     String? displayName;
+    var isBusinessPlan = false;
 
     try {
       final response = await ApiClient.get('/auth/me');
@@ -181,6 +183,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
           user['avatarUrl']?.toString(),
         );
         displayName = user['displayName']?.toString();
+        isBusinessPlan = user['plan']?.toString().trim().toLowerCase() == 'business';
       }
     } catch (_) {}
 
@@ -201,6 +204,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
     setState(() {
       _resolvedAvatarUrl = avatarUrl;
       _resolvedDisplayName = displayName;
+      _isBusinessPlan = isBusinessPlan;
     });
   }
 
@@ -621,6 +625,19 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
               palette: palette,
             ),
           ),
+          if (_isBusinessPlan)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: _DesktopSidebarItem(
+                icon: LucideIcons.users,
+                label: english ? 'Group chats' : 'Chats grupales',
+                onTap: () => _openDrawerModule(
+                  (desktopSheet) =>
+                      SharedChatsScreen(desktopSheet: desktopSheet),
+                ),
+                palette: palette,
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: _DesktopSidebarItem(
@@ -952,15 +969,16 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                   );
                 },
               ),
-              _DrawerItem(
-                icon: LucideIcons.users,
-                label: english ? 'Shared chats' : 'Chats compartidos',
-                color: palette.textPrimary,
-                onTap: () => _openDrawerModule(
-                  (desktopSheet) =>
-                      SharedChatsScreen(desktopSheet: desktopSheet),
+              if (_isBusinessPlan)
+                _DrawerItem(
+                  icon: LucideIcons.users,
+                  label: english ? 'Group chats' : 'Chats grupales',
+                  color: palette.textPrimary,
+                  onTap: () => _openDrawerModule(
+                    (desktopSheet) =>
+                        SharedChatsScreen(desktopSheet: desktopSheet),
+                  ),
                 ),
-              ),
               _DrawerItem(
                 icon: NumiIcons.description_outlined,
                 label: context.l10n.artifacts,
