@@ -88,20 +88,13 @@ final coderPreviewProvider =
     );
 
 bool _isSensitiveWorkspacePath(String rawPath) {
-  final segments = rawPath
-      .replaceAll('\\\\', '/')
-      .toLowerCase()
-      .split('/')
-      .where((segment) => segment.isNotEmpty);
+  final normalized = rawPath.replaceAll(String.fromCharCode(92), '/').toLowerCase();
+  final segments = normalized.split('/').where((segment) => segment.isNotEmpty);
   return segments.any((segment) {
-    if (segment == '.env' || segment == '.envrc' || segment == '.flaskenv') {
-      return true;
-    }
+    if (segment == '.env' || segment == '.envrc' || segment == '.flaskenv') return true;
     if (segment.startsWith('.env.') &&
         segment != '.env.example' &&
-        segment != '.env.sample') {
-      return true;
-    }
+        segment != '.env.sample') return true;
     return segment == '.npmrc' ||
         segment == '.pypirc' ||
         segment == '.netrc' ||
@@ -701,7 +694,6 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
         'go',
         'rs',
         'swift',
-        'env',
         'toml',
         'gradle',
         'properties',
@@ -715,6 +707,10 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
         throw Exception(
           'Por ahora Coder admite archivos de texto y código en la vista previa.',
         );
+      }
+
+      if (_isSensitiveWorkspacePath(picked.name)) {
+        throw Exception('No adjuntes archivos .env, claves privadas ni credenciales a Coder.');
       }
 
       final file = File(picked.path!);
