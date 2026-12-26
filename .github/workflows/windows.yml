@@ -67,6 +67,11 @@ jobs:
           New-Item -ItemType Directory -Force -Path $package | Out-Null
           $zip = Join-Path $package 'Numination-Windows.zip'
           Compress-Archive -Path 'build/windows/x64/runner/Release/*' -DestinationPath $zip -Force
+          $checkDir = Join-Path $env:RUNNER_TEMP 'numination-zip-check'
+          Expand-Archive -LiteralPath $zip -DestinationPath $checkDir -Force
+          $packedExe = Get-ChildItem -Path $checkDir -Filter 'numination.exe' -File -Recurse | Select-Object -First 1
+          if ($null -eq $packedExe -or $packedExe.Length -le 0) { throw 'El ZIP no contiene numination.exe válido' }
+          Remove-Item -LiteralPath $checkDir -Recurse -Force
 
           $sha = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
           "$sha  Numination-Windows.zip" | Set-Content -Encoding ascii (Join-Path $package 'SHA256SUMS-windows.txt')
@@ -80,3 +85,28 @@ jobs:
             build/windows/package/SHA256SUMS-windows.txt
           if-no-files-found: error
           retention-days: 30
+
+      - name: Download Windows artifact for integrity check
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: Numination-Windows-Unsigned
+          path: build/windows/artifact-verification
+
+      - name: Verify downloaded Windows ZIP
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $package = 'build/windows/artifact-verification'
+          $zip = Join-Path $package 'Numination-Windows.zip'
+          $checksumFile = Join-Path $package 'SHA256SUMS-windows.txt'
+          if (!(Test-Path -LiteralPath $zip) -or !(Test-Path -LiteralPath $checksumFile)) {
+            throw 'Faltan archivos del artefacto Windows descargado'
+          }
+          $expected = ((Get-Content -Raw -LiteralPath $checksumFile).Trim() -split '\s+')[0].ToLowerInvariant()
+          $actual = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw 'El checksum del ZIP descargado no coincide' }
+          $extract = Join-Path $env:RUNNER_TEMP 'numination-artifact-zip-check'
+          Expand-Archive -LiteralPath $zip -DestinationPath $extract -Force
+          $exe = Get-ChildItem -Path $extract -Filter 'numination.exe' -File -Recurse | Select-Object -First 1
+          if ($null -eq $exe -or $exe.Length -le 0) { throw 'El ZIP descargado no contiene numination.exe válido' }
+          Write-Host 'ZIP Windows descargado, checksum y contenido verificados.'
