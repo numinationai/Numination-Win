@@ -3960,7 +3960,7 @@ class _CoderChatScreenState extends ConsumerState<CoderChatScreen> {
         constraints: const BoxConstraints(maxWidth: 560),
         child: Padding(
           padding: const EdgeInsets.all(18),
-          child: __CoderPreviewCard(
+          child: _CoderPreviewCard(
             ready: previewState.ready,
             openingPreview: _openingPreview,
             message: previewState.message,
@@ -5504,7 +5504,6 @@ class _CoderCheckerboardPainter extends CustomPainter {
 
 class _CoderPreviewCard extends StatelessWidget {
   const _CoderPreviewCard({
-    super.key,
     required this.ready,
     required this.onOpen,
     this.openingPreview = false,
