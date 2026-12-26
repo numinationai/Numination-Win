@@ -8,7 +8,7 @@ Authenticated HTTP requests use:
 
 Configured base URL:
 
-`API_BASE_URL=https://backend-one-livid-77.vercel.app/api`
+`API_BASE_URL=https://whxqciwphwgzcshejpty.supabase.co/functions/v1/api`
 
 ## Routes carried over from the supplied Kotlin client
 
