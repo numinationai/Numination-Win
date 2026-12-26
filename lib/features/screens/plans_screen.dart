@@ -1,4 +1,3 @@
-import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -509,119 +508,6 @@ class _PlansScreenState extends State<PlansScreen> {
             ),
           ),
 
-          // Bloqueo visual temporal de la sección.
-          Positioned.fill(
-            child: AbsorbPointer(
-              child: BackdropFilter(
-                filter: ui.ImageFilter.blur(sigmaX: 26, sigmaY: 26),
-                child: Container(
-                  color: colors.scrim.withValues(alpha: 0.40),
-                  child: const SizedBox.expand(),
-                ),
-              ),
-            ),
-          ),
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 460),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 30,
-                    vertical: 36,
-                  ),
-                  decoration: BoxDecoration(
-                    color: colors.surface.withValues(alpha: 0.78),
-                    borderRadius: BorderRadius.circular(28),
-                    border: Border.all(color: colors.outlineVariant),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.14),
-                        blurRadius: 40,
-                        offset: const Offset(0, 18),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 78,
-                        height: 78,
-                        decoration: BoxDecoration(
-                          color: colors.primaryContainer,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.lock_outline_rounded,
-                          size: 38,
-                          color: colors.onPrimaryContainer,
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      Text(
-                        'Estamos trabajando en ello',
-                        textAlign: TextAlign.center,
-                        style: text.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.6,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        'Estamos preparando esta sección de '
-                        'Numination para ofrecerte una experiencia '
-                        'más completa. Muy pronto podrás consultar '
-                        'y gestionar tus planes desde aquí.',
-                        textAlign: TextAlign.center,
-                        style: text.bodyMedium?.copyWith(
-                          height: 1.55,
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 10,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colors.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        child: Text(
-                          'PRÓXIMAMENTE',
-                          style: text.labelMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1.1,
-                            color: colors.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      OutlinedButton.icon(
-                        onPressed: () {
-                          Navigator.of(context).maybePop();
-                        },
-                        icon: const Icon(Icons.arrow_back_rounded),
-                        label: const Text('Volver'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: colors.onSurface,
-                          side: BorderSide(color: colors.outlineVariant),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 25,
-                            vertical: 13,
-                          ),
-                          shape: const StadiumBorder(),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
         ],
       ),
     );
@@ -679,7 +565,7 @@ class _PlansScreenState extends State<PlansScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Free',
+            'Basic',
             style: text.titleLarge?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 4),
@@ -688,9 +574,9 @@ class _PlansScreenState extends State<PlansScreen> {
             style: text.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
           ),
           const SizedBox(height: 18),
-          _benefit('500 créditos diarios'),
+          _benefit('2.000 créditos incluidos'),
           _benefit('Acceso al chat de IA'),
-          _benefit('Coder con límites diarios'),
+          _benefit('Acceso a Coder con límites del plan'),
           const SizedBox(height: 8),
           Text(
             'Plan gratuito',
@@ -757,7 +643,7 @@ class _PlansScreenState extends State<PlansScreen> {
           ),
           const SizedBox(height: 12),
           Text(
-            _formatCop(plan.priceCop),
+            plan.priceLabel.trim().isNotEmpty ? plan.priceLabel.trim() : _formatCop(plan.priceCop),
             style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
           ),
           Text(
@@ -765,13 +651,24 @@ class _PlansScreenState extends State<PlansScreen> {
             style: text.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
           ),
           const SizedBox(height: 18),
-          _benefit('${_formatCredits(plan.credits)} créditos por semana'),
-          _benefit('Acceso a las funciones incluidas en tu plan'),
-          _benefit(
-            featured
-                ? 'Más capacidad para proyectos de mayor uso'
-                : 'Más capacidad para trabajar cada semana',
-          ),
+          _benefit('${_formatCredits(plan.credits)} créditos al mes'),
+          if (plan.title.toUpperCase().contains('BUSINESS')) ...[
+            _benefit('Todo lo incluido en Max'),
+            _benefit('Chats compartidos para equipos'),
+            _benefit('Hasta 10 miembros por chat compartido'),
+            _benefit('20.500 créditos al mes'),
+            _benefit('Prioridad de procesamiento'),
+          ] else if (plan.title.toUpperCase().contains('MAX')) ...[
+            _benefit('Modelos de mayor capacidad'),
+            _benefit('Coder avanzado y edición de varios archivos'),
+            _benefit('Agentes de IA y análisis de repositorios'),
+            _benefit('Memoria de proyectos y procesamiento prioritario'),
+          ] else ...[
+            _benefit('Modelos avanzados'),
+            _benefit('Coder mejorado'),
+            _benefit('Numi Voice y memoria ampliada'),
+            _benefit('Generación y edición de imágenes'),
+          ],
           const SizedBox(height: 14),
           if (busy)
             const Center(
