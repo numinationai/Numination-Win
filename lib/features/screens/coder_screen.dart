@@ -34,7 +34,7 @@ class _CoderScreenState extends ConsumerState<CoderScreen> {
   static const _allowedKnowledgeExtensions = <String>{
     'txt', 'md', 'markdown', 'csv', 'json', 'yaml', 'yml', 'toml',
     'dart', 'py', 'js', 'jsx', 'ts', 'tsx', 'html', 'css', 'scss',
-    'xml', 'sql', 'sh', 'kt', 'java', 'go', 'rs', 'swift', 'env',
+    'xml', 'sql', 'sh', 'kt', 'java', 'go', 'rs', 'swift',
     'gradle', 'properties', 'c', 'h', 'cpp', 'php',
   };
   String? _localDirectoryPath;
