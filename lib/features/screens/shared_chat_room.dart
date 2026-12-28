@@ -294,6 +294,18 @@ class _SharedChatRoomScreenState
                                   message['sender_id']?.toString() ?? '';
                               final isMine = senderId == _currentUserId;
                               final kind = message['kind']?.toString() ?? 'text';
+                              final previous = index > 0 ? _messages[index - 1] : null;
+                              final next = index + 1 < _messages.length
+                                  ? _messages[index + 1]
+                                  : null;
+                              final startsGroup = kind == 'system' ||
+                                  previous == null ||
+                                  previous['sender_id']?.toString() != senderId ||
+                                  (previous['kind']?.toString() ?? 'text') != kind;
+                              final endsGroup = kind == 'system' ||
+                                  next == null ||
+                                  next['sender_id']?.toString() != senderId ||
+                                  (next['kind']?.toString() ?? 'text') != kind;
                               final name = isMine
                                   ? (_english ? 'You' : 'Tú')
                                   : (memberNames[senderId] ??
@@ -307,6 +319,8 @@ class _SharedChatRoomScreenState
                                 ),
                                 isMine: isMine,
                                 kind: kind,
+                                startsGroup: startsGroup,
+                                endsGroup: endsGroup,
                                 palette: palette,
                                 maxWidth: size.width * 0.78,
                                 english: _english,
@@ -334,6 +348,8 @@ class _SharedChatMessageBubble extends StatelessWidget {
     required this.createdAt,
     required this.isMine,
     required this.kind,
+    required this.startsGroup,
+    required this.endsGroup,
     required this.palette,
     required this.maxWidth,
     required this.english,
@@ -344,6 +360,8 @@ class _SharedChatMessageBubble extends StatelessWidget {
   final DateTime? createdAt;
   final bool isMine;
   final String kind;
+  final bool startsGroup;
+  final bool endsGroup;
   final AppPalette palette;
   final double maxWidth;
   final bool english;
@@ -367,8 +385,8 @@ class _SharedChatMessageBubble extends StatelessWidget {
           maxWidth: system ? maxWidth * 0.9 : maxWidth,
         ),
         margin: EdgeInsets.only(
-          top: system ? 8 : 5,
-          bottom: 5,
+          top: system ? 8 : (startsGroup ? 6 : 1),
+          bottom: system ? 5 : (endsGroup ? 6 : 1),
           left: isMine ? 36 : 0,
           right: isMine ? 0 : 36,
         ),
@@ -379,10 +397,10 @@ class _SharedChatMessageBubble extends StatelessWidget {
         decoration: BoxDecoration(
           color: system ? palette.surfaceAlt : background,
           borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(17),
-            topRight: const Radius.circular(17),
-            bottomLeft: Radius.circular(isMine ? 17 : 5),
-            bottomRight: Radius.circular(isMine ? 5 : 17),
+            topLeft: Radius.circular(startsGroup ? 17 : 6),
+            topRight: Radius.circular(startsGroup ? 17 : 6),
+            bottomLeft: Radius.circular(endsGroup ? 17 : 6),
+            bottomRight: Radius.circular(endsGroup ? 17 : 6),
           ),
           border: Border.all(
             color: isMine
@@ -393,7 +411,7 @@ class _SharedChatMessageBubble extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (!isMine && !system) ...[
+            if (!isMine && !system && startsGroup) ...[
               Text(
                 ai ? 'Numination' : sender,
                 style: TextStyle(
