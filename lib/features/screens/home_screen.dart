@@ -1701,7 +1701,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
       _scrollToBottom();
 
-      await for (final event in ApiClient.postQueuedSse('/ai/chat/queue', {
+      await for (final event in ApiClient.postSse('/ai/chat/stream', {
         'prompt': effectivePrompt,
         'mode': _modeId,
         'chatId': chatId,
